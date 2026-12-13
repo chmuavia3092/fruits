@@ -143,9 +143,13 @@ h1,h2,h3,h4,p{margin:0;}
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line-soft);
   transform:translateY(-102%);
-  transition:transform .55s var(--ease);
+  visibility:hidden;
+  transition:transform .55s var(--ease),visibility 0s linear .55s;
 }
-.topbar.show,.topbar.always{transform:none;}
+.topbar.show,.topbar.always{
+  transform:none;visibility:visible;
+  transition:transform .55s var(--ease),visibility 0s;
+}
 .topbar-in{
   max-width:var(--maxw);margin:0 auto;
   padding:13px var(--pad);
