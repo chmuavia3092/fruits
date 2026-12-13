@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blendy — Real fruit smoothies</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cold-pressed fruit smoothies in four flavours — Berry, Kiwi, Banana and Strawberry. No concentrate, no added sugar, bottled the same day.">
+<meta name="theme-color" content="#C2B0DC">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js");</script>
+<style>
+
+:root{
+  --u:1;
+  --n:clamp(0.5px, min(calc(100vw / 1440), calc(100vh / 900)), 1.3px);
+  --shadow:0 1px 6px rgba(90,70,40,0.18);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  overflow-x:hidden;
+  background:#C2B0DC;
+  color:#2B2233;
+  font-family:Poppins,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---------- hero stage ---------- */
+.hero{position:relative;height:100vh;height:100svh;overflow:hidden;background:#C2B0DC;user-select:none;-webkit-user-select:none;}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;}
+.slide{position:absolute;inset:0;overflow:hidden;background:var(--bg);visibility:hidden;z-index:0;}
+.slide.is-visible{visibility:visible;}
+
+.frame{
+  position:absolute;
+  left:calc(50% - 720 * var(--u) * 1px);
+  top:calc(50% - 450 * var(--u) * 1px);
+  width:calc(1440 * var(--u) * 1px);
+  height:calc(900 * var(--u) * 1px);
+}
+body.mobile .frame{top:calc(50% - 450 * var(--u) * 1px + 8px);}
+
+.layer{position:absolute;inset:0;will-change:transform;}
+
+.word{
+  position:absolute;
+  left:50%;
+  top:0;
+  transform:translateX(-50%);
+  font-weight:700;
+  line-height:1;
+  letter-spacing:.005em;
+  white-space:nowrap;
+  color:#fff;
+}
+
+.sh{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(closest-side, rgba(60,40,80,.22), rgba(60,40,80,0));
+  filter:blur(calc(4 * var(--u) * 1px));
+}
+
+.bottle{position:absolute;background-repeat:no-repeat;}
+
+.piece{position:absolute;}
+.piece.mirror{transform:scaleX(-1);}
+.piece-in{
+  position:absolute;inset:0;
+  background-repeat:no-repeat;
+  animation-name:bob;
+  animation-iteration-count:infinite;
+  animation-direction:alternate;
+  animation-timing-function:ease-in-out;
+  will-change:transform;
+}
+.piece.blurred .piece-in{filter:blur(calc(9 * var(--u) * 1px));}
+
+@keyframes bob{
+  from{transform:translateY(calc(-7 * var(--u) * 1px)) rotate(calc(var(--r) - 3deg));}
+  to{transform:translateY(calc(7 * var(--u) * 1px)) rotate(calc(var(--r) + 3deg));}
+}
+
+/* ---------- fixed UI ---------- */
+.ui{position:absolute;inset:0;z-index:10;pointer-events:none;}
+.ui :where(a,button){
+  pointer-events:auto;
+  background:none;border:0;padding:0;margin:0;
+  color:#fff;font-family:inherit;text-decoration:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.hd{
+  position:absolute;
+  left:calc(50 * var(--n));
+  right:calc(50 * var(--n));
+  top:calc(26 * var(--n));
+  height:calc(50 * var(--n));
+  display:flex;align-items:center;
+}
+.logo{
+  font-family:'Baloo 2',Poppins,system-ui,sans-serif;
+  font-weight:800;
+  font-size:calc(51 * var(--n));
+  letter-spacing:-0.02em;
+  line-height:1;
+  text-shadow:var(--shadow);
+}
+.tabs{
+  position:absolute;
+  left:50%;
+  top:calc(26 * var(--n));
+  height:calc(50 * var(--n));
+  display:flex;align-items:center;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.tabrow{position:relative;display:flex;align-items:center;gap:calc(88 * var(--n));}
+.tabrow button{
+  font-weight:500;
+  font-size:calc(21 * var(--n));
+  padding:calc(6 * var(--n)) 0;
+  text-shadow:var(--shadow);
+}
+.underline{
+  position:absolute;
+  left:0;
+  top:calc(100% + 2 * var(--n));
+  height:2px;width:0;
+  border-radius:2px;
+  background:#fff;
+  transform:translateX(0);
+  transition:transform .6s cubic-bezier(0.65,0,0.35,1), width .6s cubic-bezier(0.65,0,0.35,1);
+}
+.acct{
+  margin-left:auto;
+  display:flex;align-items:center;
+  gap:calc(22 * var(--n));
+  font-weight:500;
+  font-size:calc(21 * var(--n));
+  text-shadow:var(--shadow);
+}
+.acct .sep{opacity:.9;}
+.shop{
+  position:absolute;
+  left:50%;
+  bottom:calc(36 * var(--n));
+  transform:translateX(-50%);
+  font-weight:600;
+  font-size:calc(21 * var(--n));
+  letter-spacing:.2em;
+  padding:calc(10 * var(--n)) calc(16 * var(--n));
+  white-space:nowrap;
+  text-shadow:var(--shadow);
+}
+.arrow{
+  position:absolute;
+  bottom:calc(30 * var(--n));
+  width:calc(52 * var(--n));
+  height:calc(52 * var(--n));
+  display:grid;place-items:center;
+}
+.arrow.prev{left:calc(36 * var(--n));}
+.arrow.next{right:calc(36 * var(--n));}
+.arrow svg{width:calc(28 * var(--n));height:calc(28 * var(--n));display:block;}
+
+/* ---------- opening ---------- */
+.rise{opacity:0;}
+@keyframes rise{
+  from{opacity:0;translate:0 14px;}
+  to{opacity:1;translate:0 0;}
+}
+body.revealed .rise{
+  animation:rise 1000ms cubic-bezier(0.22,0.8,0.3,1) both;
+  animation-delay:var(--d,0ms);
+}
+
+/* ---------- mobile ---------- */
+@media (max-width:820px), (orientation:portrait){
+  :root{--n:1px;}
+  .hd{left:20px;right:20px;top:16px;height:40px;}
+  .logo{font-size:34px;}
+  .acct{font-size:15px;gap:10px;}
+  .tabs{top:52px;height:auto;}
+  .tabrow{gap:22px;}
+  .tabrow button{font-size:15px;padding:4px 0;}
+  .shop{font-size:15px;bottom:22px;padding:8px 10px;}
+  .arrow{width:48px;height:48px;bottom:12px;}
+  .arrow.prev{left:8px;}
+  .arrow.next{right:8px;}
+  .arrow svg{width:24px;height:24px;}
+}
+
+</style>
+</head>
+<body class="page">
+<header class="topbar" id="topbar" data-auto aria-hidden="true">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">Blendy</a>
+    <nav class="topnav" aria-label="Flavours">
+      <a href="berry.html">Berry</a>
+      <a href="kiwi.html">Kiwi</a>
+      <a href="banana.html">Banana</a>
+      <a href="strawberry.html">Strawberry</a>
+    </nav>
+    <div class="top-actions">
+      <a class="toplink" href="#story">Our story</a>
+      <button type="button" class="cartbtn" data-open-bag>Bag <span data-cart-count>0</span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <h1 class="sr-only">Blendy — real fruit smoothies, cold-pressed in small batches</h1>
+  <div class="stage" id="stage"></div>
+
+  <div class="ui">
+    <header class="hd">
+      <a class="logo rise" href="index.html" style="--d:250ms">Blendy</a>
+      <div class="acct rise" style="--d:410ms">
+        <a href="#" data-open-bag>Cart</a><span class="sep">|</span><a href="#join">Register</a>
+      </div>
+    </header>
+
+    <div class="tabs rise" style="--d:330ms">
+      <div class="tabrow" id="tabrow">
+        <button type="button" data-i="0">Berry</button>
+        <button type="button" data-i="1">Kiwi</button>
+        <button type="button" data-i="2">Banana</button>
+        <button type="button" data-i="3">Strawberry</button>
+        <span class="underline" id="underline"></span>
+      </div>
+    </div>
+
+    <a class="shop rise" id="shopLink" href="berry.html" style="--d:570ms">SHOP NOW</a>
+
+    <button type="button" class="arrow prev rise" style="--d:490ms" aria-label="Previous flavour">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 14H4"/><path d="M12 6l-8 8 8 8"/></svg>
+    </button>
+    <button type="button" class="arrow next rise" style="--d:650ms" aria-label="Next flavour">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h20"/><path d="M16 6l8 8-8 8"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ticker -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <div class="ticker-group">
+      <span>No concentrate <b class="dot">●</b></span>
+      <span>No added sugar <b class="dot">●</b></span>
+      <span>Cold-pressed daily <b class="dot">●</b></span>
+      <span>100% real fruit <b class="dot">●</b></span>
+      <span>Small batch <b class="dot">●</b></span>
+      <span>Chilled, never heated <b class="dot">●</b></span>
+    </div>
+    <div class="ticker-group">
+      <span>No concentrate <b class="dot">●</b></span>
+      <span>No added sugar <b class="dot">●</b></span>
+      <span>Cold-pressed daily <b class="dot">●</b></span>
+      <span>100% real fruit <b class="dot">●</b></span>
+      <span>Small batch <b class="dot">●</b></span>
+      <span>Chilled, never heated <b class="dot">●</b></span>
+    </div>
+  </div>
+</div>
+
+<!-- line-up -->
+<section class="section lineup" id="lineup">
+  <div class="wrap">
+    <div class="lineup-head">
+      <div data-reveal>
+        <p class="eyebrow">The line-up</p>
+        <h2 class="h2">Four flavours.<br>One rule: real fruit.</h2>
+      </div>
+      <div class="lineup-side" data-reveal style="--rd:120ms">
+        <p class="lede">No concentrate, no “natural flavour”, no added sugar. Just fruit at its peak — pressed cold and bottled the same day.</p>
+        <a class="textlink" href="#story">How we make it <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="cards">
+      <a class="fcard" href="berry.html" style="--tone:#C2B0DC;--deep:#5E3F7E;--rd:0ms" data-reveal>
+        <div class="fcard-top"><span class="fname">Berry</span><span class="fprice">$6.50</span></div>
+        <p class="fnotes">Blueberry · Raspberry · Blackberry</p>
+        <div class="fart">
+          <span class="fglow"></span>
+          <span class="crop fbottle" data-flavour="berry" data-box="0"></span>
+          <span class="crop ffruit1 bob" data-flavour="berry" data-box="1" style="--rot:7deg;--dur:5.4s"></span>
+          <span class="crop ffruit2 bob" data-flavour="berry" data-box="3" style="--rot:-8deg;--dur:6.2s;--delay:-1.8s"></span>
+        </div>
+        <div class="fcard-foot"><span>250 ml · chilled</span>
+          <span class="farrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg></span>
+        </div>
+      </a>
+
+      <a class="fcard" href="kiwi.html" style="--tone:#B4D58A;--deep:#3F642C;--rd:90ms" data-reveal>
+        <div class="fcard-top"><span class="fname">Kiwi</span><span class="fprice">$6.50</span></div>
+        <p class="fnotes">Kiwi · Apple · Lime · Green tea</p>
+        <div class="fart">
+          <span class="fglow"></span>
+          <span class="crop fbottle" data-flavour="kiwi" data-box="0"></span>
+          <span class="crop ffruit1 bob" data-flavour="kiwi" data-box="1" style="--rot:9deg;--dur:6s"></span>
+          <span class="crop ffruit2 bob" data-flavour="kiwi" data-box="2" style="--rot:-7deg;--dur:5.1s;--delay:-2.4s"></span>
+        </div>
+        <div class="fcard-foot"><span>250 ml · chilled</span>
+          <span class="farrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg></span>
+        </div>
+      </a>
+
+      <a class="fcard" href="banana.html" style="--tone:#F3DA8A;--deep:#866010;--rd:180ms" data-reveal>
+        <div class="fcard-top"><span class="fname">Banana</span><span class="fprice">$6.50</span></div>
+        <p class="fnotes">Banana · Natural yogurt · Honey</p>
+        <div class="fart">
+          <span class="fglow"></span>
+          <span class="crop fbottle" data-flavour="banana" data-box="0"></span>
+          <span class="crop ffruit1 bob" data-flavour="banana" data-box="2" style="--rot:10deg;--dur:5.8s"></span>
+          <span class="crop ffruit2 bob" data-flavour="banana" data-box="3" style="--rot:-6deg;--dur:6.6s;--delay:-2s"></span>
+        </div>
+        <div class="fcard-foot"><span>250 ml · chilled</span>
+          <span class="farrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg></span>
+        </div>
+      </a>
+
+      <a class="fcard" href="strawberry.html" style="--tone:#F2AFC0;--deep:#A22844;--rd:270ms" data-reveal>
+        <div class="fcard-top"><span class="fname">Strawberry</span><span class="fprice">$6.50</span></div>
+        <p class="fnotes">Strawberry · Banana · Apple</p>
+        <div class="fart">
+          <span class="fglow"></span>
+          <span class="crop fbottle" data-flavour="strawberry" data-box="0"></span>
+          <span class="crop ffruit1 bob" data-flavour="strawberry" data-box="1" style="--rot:8deg;--dur:6.1s"></span>
+          <span class="crop ffruit2 bob" data-flavour="strawberry" data-box="2" style="--rot:-9deg;--dur:5.3s;--delay:-1.2s"></span>
+        </div>
+        <div class="fcard-foot"><span>250 ml · chilled</span>
+          <span class="farrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- story -->
+<section class="section story" id="story">
+  <div class="wrap story-grid">
+    <div class="story-art" data-reveal>
+      <div class="story-panel" style="--tone:#C2B0DC">
+        <span class="crop sbottle" data-flavour="berry" data-box="0"></span>
+        <span class="crop sfruit1 bob" data-flavour="berry" data-box="1" style="--rot:9deg;--dur:6.4s"></span>
+        <span class="crop sfruit2 bob" data-flavour="berry" data-box="2" style="--rot:-8deg;--dur:5.4s;--delay:-2.1s"></span>
+        <span class="spin-badge" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="badgePath" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
+            <text><textPath href="#badgePath">Real fruit · No added sugar · Cold-pressed · </textPath></text>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="story-copy">
+      <div data-reveal>
+        <p class="eyebrow">The Blendy way</p>
+        <h2 class="h2">Picked. Pressed.<br>Bottled.</h2>
+        <p class="lede">We buy whole fruit, not purée. We press it cold, never heat it, and bottle it while it still tastes like it was picked this morning.</p>
+      </div>
+
+      <ol class="steps">
+        <li data-reveal style="--rd:80ms">
+          <span class="step-num">01</span>
+          <div><h3>Picked at peak</h3><p>We work with growers we can call by name, and only buy fruit that’s ready to eat — never fruit that needs rescuing.</p></div>
+        </li>
+        <li data-reveal style="--rd:160ms">
+          <span class="step-num">02</span>
+          <div><h3>Cold-pressed, never heated</h3><p>Heat kills flavour. Our press keeps the colour, the fibre and the bite that a blender would leave behind.</p></div>
+        </li>
+        <li data-reveal style="--rd:240ms">
+          <span class="step-num">03</span>
+          <div><h3>Bottled the same day</h3><p>Small batches, dated on the cap, chilled from our kitchen to your door. If it isn’t fresh, it isn’t Blendy.</p></div>
+        </li>
+      </ol>
+
+      <a class="btn" href="#lineup" data-reveal style="--rd:300ms">Find your flavour <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- label -->
+<section class="section inside" id="inside">
+  <div class="wrap inside-grid">
+    <div data-reveal>
+      <p class="eyebrow">Nothing to hide</p>
+      <h2 class="h2">Read the label.<br>Then read it again.</h2>
+      <p class="lede">No concentrate. No added sugar. No “natural flavour” hiding at the bottom of the label. Just fruit, yogurt, honey and tea — and only when the recipe asks for it.</p>
+      <div class="pills">
+        <span class="pill">No concentrate</span>
+        <span class="pill">No added sugar</span>
+        <span class="pill">Dairy-free options</span>
+        <span class="pill">Cold-pressed</span>
+        <span class="pill">Recyclable bottle</span>
+      </div>
+    </div>
+
+    <div class="labelwrap" data-reveal style="--rd:140ms">
+      <span class="crop label-fruit bob" data-flavour="strawberry" data-box="1" style="--rot:10deg;--dur:6.2s"></span>
+      <div class="labelcard">
+        <div class="labelhead"><span class="lbrand">Blendy</span><span class="lvol">250 ml</span></div>
+        <h3>Berry</h3>
+        <p class="lsub">Blueberry · Raspberry · Blackberry</p>
+        <table class="ltable">
+          <thead><tr><th>Per bottle</th><th>250 ml</th></tr></thead>
+          <tbody>
+            <tr><td>Energy</td><td>132 kcal</td></tr>
+            <tr><td>Sugars (from fruit)</td><td>21 g</td></tr>
+            <tr><td>Fibre</td><td>4.2 g</td></tr>
+            <tr><td>Protein</td><td>1.8 g</td></tr>
+            <tr><td>Added sugar</td><td>0 g</td></tr>
+          </tbody>
+        </table>
+        <div class="lfoot"><span>Keep chilled</span><span>Drink within 5 days</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- reviews -->
+<section class="section quotes-sec" id="reviews">
+  <div class="wrap">
+    <div class="quotes-head">
+      <div data-reveal>
+        <p class="eyebrow">Word of mouth</p>
+        <h2 class="h2">People keep their<br>fridge full.</h2>
+      </div>
+      <a class="textlink" href="#lineup" data-reveal style="--rd:100ms">See all flavours <span class="arr">→</span></a>
+    </div>
+
+    <div class="quotes">
+      <article class="quote" data-reveal>
+        <div class="stars" aria-label="5 out of 5">★★★★★</div>
+        <blockquote>“I’ve tried every ‘clean’ smoothie on the shelf. Blendy is the only one that tastes like fruit, not a vitamin.”</blockquote>
+        <div class="quote-who"><span class="avatar" style="--tone:#C2B0DC">AK</span><div><strong>Ayesha K.</strong><small>Berry · verified buyer</small></div></div>
+      </article>
+
+      <article class="quote" data-reveal style="--rd:100ms">
+        <span class="crop qfruit bob" data-flavour="kiwi" data-box="3" style="--rot:12deg;--dur:6.4s"></span>
+        <div class="stars" aria-label="5 out of 5">★★★★★</div>
+        <blockquote>“The kiwi one is genuinely sharp — in a good way. I keep two in the office fridge and nobody touches them.”</blockquote>
+        <div class="quote-who"><span class="avatar" style="--tone:#B4D58A">DM</span><div><strong>Daniel M.</strong><small>Kiwi · verified buyer</small></div></div>
+      </article>
+
+      <article class="quote" data-reveal style="--rd:200ms">
+        <span class="crop qfruit bob" data-flavour="banana" data-box="1" style="--rot:-10deg;--dur:5.5s;--delay:-1.4s"></span>
+        <div class="stars" aria-label="5 out of 5">★★★★★</div>
+        <blockquote>“My four-year-old calls it banana milk. I call it breakfast. We are both right.”</blockquote>
+        <div class="quote-who"><span class="avatar" style="--tone:#F3DA8A">PS</span><div><strong>Priya S.</strong><small>Banana · verified buyer</small></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- join -->
+<section class="section cta" id="join">
+  <span class="crop cta-fruit1 bob" data-flavour="strawberry" data-box="1" style="--rot:-10deg;--dur:6.8s" aria-hidden="true"></span>
+  <span class="crop cta-fruit2 bob" data-flavour="kiwi" data-box="2" style="--rot:12deg;--dur:5.6s;--delay:-2s" aria-hidden="true"></span>
+  <div class="cta-inner" data-reveal>
+    <p class="eyebrow">The fruit list</p>
+    <h2 class="h2">15% off your<br>first blend.</h2>
+    <p>Join for new flavours before anyone else, small-batch drops and the occasional very good recipe. No spam, ever.</p>
+    <form class="cta-form" data-join novalidate>
+      <label for="joinEmail" class="tiny" style="position:absolute;left:-9999px">Email address</label>
+      <input id="joinEmail" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+      <button type="submit" class="btn">Get my code</button>
+    </form>
+    <div class="cta-msg" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">Blendy</a>
+        <p>Real fruit smoothies, pressed cold in small batches. Made to be drunk within days, not months.</p>
+        <div class="socials">
+          <a href="#" aria-label="Blendy on Instagram">Instagram</a>
+          <a href="#" aria-label="Blendy on TikTok">TikTok</a>
+          <a href="#" aria-label="Blendy on YouTube">YouTube</a>
+        </div>
+      </div>
+      <div class="fcol">
+        <h4>Flavours</h4>
+        <a href="berry.html">Berry</a>
+        <a href="kiwi.html">Kiwi</a>
+        <a href="banana.html">Banana</a>
+        <a href="strawberry.html">Strawberry</a>
+      </div>
+      <div class="fcol">
+        <h4>Company</h4>
+        <a href="#story">Our story</a>
+        <a href="#inside">Ingredients</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#lineup">Stockists</a>
+      </div>
+      <div class="fcol">
+        <h4>Help</h4>
+        <a href="#join">Delivery</a>
+        <a href="#join">Returns</a>
+        <a href="#join">Contact</a>
+        <a href="#join">FAQ</a>
+      </div>
+    </div>
+    <div class="foot-mark" aria-hidden="true">Blendy</div>
+    <div class="footer-bottom">
+      <span>© 2026 Blendy. All fruit, no funny business.</span>
+      <span class="legal"><a href="#">Privacy</a><a href="#">Terms</a><a href="#top">Back to top ↑</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var BASE = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/";
+  function proxy(file){
+    return "https://images.higgs.ai/?default=1&output=webp&w=2048&q=85&url=" +
+      encodeURIComponent(BASE + file);
+  }
+
+  // [item, x, y, w, rotation, mirror, layer]
+  var FLAVOURS = [
+    {
+      name:"Berry", bg:"#C2B0DC",
+      sheet:proxy("hf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png"),
+      boxes:[[233,60,598,917],[1209,272,569,573],[265,1230,579,572],[1192,1192,626,641]],
+      bottle:[518,138,372],
+      pieces:[
+        [2,383,178,104,0,0,"f"],
+        [3,960,232,118,0,0,"f"],
+        [1,295,478,129,-8,0,"f"],
+        [1,1247,455,123,15,0,"f"],
+        [2,968,590,110,30,0,"f"],
+        [1,-15,590,255,0,0,"c"],
+        [3,1282,40,200,0,0,"c"]
+      ]
+    },
+    {
+      name:"Kiwi", bg:"#B4D58A",
+      sheet:proxy("hf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png"),
+      boxes:[[217,90,610,874],[1204,257,619,601],[250,1197,619,522],[1200,1186,633,650]],
+      bottle:[504,135,403],
+      pieces:[
+        [2,376,170,144,-150,1,"f"],
+        [3,960,228,152,0,0,"f"],
+        [1,303,460,168,0,0,"f"],
+        [2,1187,462,148,-25,0,"f"],
+        [2,946,606,150,10,1,"f"],
+        [1,-10,575,260,0,0,"c"],
+        [3,1285,30,200,0,0,"c"]
+      ]
+    },
+    {
+      name:"Banana", bg:"#F3DA8A",
+      sheet:proxy("hf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png"),
+      boxes:[[194,76,579,873],[1205,228,596,597],[230,1181,624,648],[1193,1182,646,659]],
+      bottle:[512,135,383],
+      pieces:[
+        [1,387,147,123,0,0,"f"],
+        [2,970,223,136,-10,1,"f"],
+        [3,298,483,132,15,0,"f"],
+        [2,1245,462,150,20,0,"f"],
+        [3,950,582,130,-12,0,"f"],
+        [3,0,585,235,0,0,"c"],
+        [1,1280,30,190,0,0,"c"]
+      ]
+    },
+    {
+      name:"Strawberry", bg:"#F2AFC0",
+      sheet:proxy("hf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png"),
+      boxes:[[226,88,594,887],[1190,216,561,653],[257,1168,604,662],[1240,1169,632,686]],
+      bottle:[512,135,386],
+      pieces:[
+        [1,372,142,128,0,0,"f"],
+        [2,955,225,117,20,0,"f"],
+        [3,290,455,140,-10,0,"f"],
+        [3,1250,432,135,15,0,"f"],
+        [2,962,558,146,-15,0,"f"],
+        [1,-10,555,245,0,0,"c"],
+        [1,1285,35,200,20,0,"c"]
+      ]
+    }
+  ];
+
+  var SHADOWS = [
+    [345,650,170,24],
+    [720,708,320,30],
+    [1318,638,160,22],
+    [1045,760,150,22]
+  ];
+
+  var FACTORS = {word:0.40, shadow:0.30, bottle:0.15, fruit:0.55, corner:0.75};
+
+  var COVER_T = [0,0.031,0.134,0.206,0.278,0.34,0.412,0.485,0.546,0.583,0.62,0.69,0.79,0.85,0.93,1];
+  var COVER_C = [0,0.006,0.012,0.023,0.047,0.07,0.105,0.158,0.246,0.55,0.825,0.9,0.94,0.956,0.975,1];
+
+  var stageEl = document.getElementById("stage");
+  var heroEl = document.querySelector(".hero");
+  var shopLink = document.getElementById("shopLink");
+  var tabrow = document.getElementById("tabrow");
+  var underline = document.getElementById("underline");
+  var tabButtons = Array.prototype.slice.call(tabrow.querySelectorAll("button"));
+
+  var ctx = document.createElement("canvas").getContext("2d");
+  var slides = [];
+  var U = 1;
+  var current = 0;
+  var animating = false;
+  var lastInteract = 0;
+
+  function inkAt100(word){
+    ctx.font = "700 100px Poppins, sans-serif";
+    var m = ctx.measureText(word);
+    return m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  }
+
+  function wordMetrics(word, mobile){
+    var n = word.length;
+    var w100 = inkAt100(word) || word.length * 52;
+    var ls = 0.005;
+    var F = 445;
+    var fitInk = 1400;
+    var maxInk = 1330;
+    if (mobile){
+      fitInk = Math.min(1440, window.innerWidth / U) * 0.92;
+      maxInk = fitInk;
+    }
+    var ink = w100 * F / 100 + ls * F * (n - 1);
+    if (ink > maxInk){
+      ls = -0.035;
+      F = Math.min(445, fitInk / (w100 / 100 + ls * (n - 1)));
+    }
+    return {F:F, ls:ls};
+  }
+
+  function placeItem(el, box, x, y, w){
+    var s = w / box[2];
+    el.style.left = (x * U) + "px";
+    el.style.top = (y * U) + "px";
+    el.style.width = (w * U) + "px";
+    el.style.height = (box[3] * s * U) + "px";
+    el.style.backgroundSize = (2048 * s * U) + "px " + (2048 * s * U) + "px";
+    el.style.backgroundPosition = (-box[0] * s * U) + "px " + (-box[1] * s * U) + "px";
+  }
+
+  // ---------- build ----------
+  FLAVOURS.forEach(function(f, i){
+    var sec = document.createElement("section");
+    sec.className = "slide";
+    sec.style.setProperty("--bg", f.bg);
+
+    var frame = document.createElement("div");
+    frame.className = "frame";
+
+    function layer(cls){
+      var d = document.createElement("div");
+      d.className = "layer " + cls;
+      frame.appendChild(d);
+      return d;
+    }
+    var wordLayer = layer("layer-word");
+    var shadowLayer = layer("layer-shadow");
+    var bottleLayer = layer("layer-bottle");
+    var fruitLayer = layer("layer-fruit");
+    var cornerLayer = layer("layer-corner");
+
+    var word = document.createElement("div");
+    word.className = "word";
+    word.textContent = f.name;
+    wordLayer.appendChild(word);
+
+    var shadows = SHADOWS.map(function(){
+      var d = document.createElement("div");
+      d.className = "sh";
+      shadowLayer.appendChild(d);
+      return d;
+    });
+
+    var bottle = document.createElement("div");
+    bottle.className = "bottle";
+    bottle.style.backgroundImage = 'url("' + f.sheet + '")';
+    bottleLayer.appendChild(bottle);
+
+    var pieces = f.pieces.map(function(p){
+      var outer = document.createElement("div");
+      outer.className = "piece" + (p[6] === "c" ? " blurred" : "") + (p[5] ? " mirror" : "");
+      var inner = document.createElement("div");
+      inner.className = "piece-in";
+      inner.style.backgroundImage = 'url("' + f.sheet + '")';
+      inner.style.setProperty("--r", p[4] + "deg");
+      inner.style.animationDuration = (3.2 + Math.random() * 1.8).toFixed(3) + "s";
+      inner.style.animationDelay = (-Math.random() * 4).toFixed(3) + "s";
+      outer.appendChild(inner);
+      (p[6] === "c" ? cornerLayer : fruitLayer).appendChild(outer);
+      return {outer:outer, inner:inner, p:p};
+    });
+
+    sec.appendChild(frame);
+    stageEl.appendChild(sec);
+
+    slides.push({
+      el:sec, f:f, word:word, shadows:shadows, bottle:bottle, pieces:pieces,
+      layers:{word:wordLayer, shadow:shadowLayer, bottle:bottleLayer, fruit:fruitLayer, corner:cornerLayer}
+    });
+  });
+
+  // ---------- layout ----------
+  function layout(){
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var heroH = heroEl ? heroEl.clientHeight : h;
+    var mobile = w <= 820 || h > w;
+
+    U = mobile ? Math.min(w / 640, (heroH - 200) / 620) : Math.min(w / 1440, heroH / 900);
+    if (!isFinite(U) || U <= 0) U = 0.001;
+
+    document.body.classList.toggle("mobile", mobile);
+    document.documentElement.style.setProperty("--u", U);
+
+    slides.forEach(function(s){
+      var m = wordMetrics(s.f.name, mobile);
+      var top = 403.5 + 0.698 * m.F / 2 - 0.85 * m.F;
+      s.word.style.fontSize = (m.F * U) + "px";
+      s.word.style.letterSpacing = m.ls + "em";
+      s.word.style.top = (top * U) + "px";
+
+      s.shadows.forEach(function(el, i){
+        var sh = SHADOWS[i];
+        el.style.left = ((sh[0] - sh[2] / 2) * U) + "px";
+        el.style.top = ((sh[1] - sh[3] / 2) * U) + "px";
+        el.style.width = (sh[2] * U) + "px";
+        el.style.height = (sh[3] * U) + "px";
+      });
+
+      placeItem(s.bottle, s.f.boxes[0], s.f.bottle[0], s.f.bottle[1], s.f.bottle[2]);
+
+      s.pieces.forEach(function(pc){
+        placeItem(pc.inner, s.f.boxes[pc.p[0]], 0, 0, pc.p[3]);
+        pc.inner.style.left = "0px";
+        pc.inner.style.top = "0px";
+        pc.outer.style.left = (pc.p[1] * U) + "px";
+        pc.outer.style.top = (pc.p[2] * U) + "px";
+        pc.outer.style.width = (pc.p[3] * U) + "px";
+        var s2 = pc.p[3] / s.f.boxes[pc.p[0]][2];
+        pc.outer.style.height = (s.f.boxes[pc.p[0]][3] * s2 * U) + "px";
+      });
+    });
+
+    underline && updateUnderline(current, false);
+  }
+
+  // ---------- underline ----------
+  function updateUnderline(i, animate){
+    var btn = tabButtons[i];
+    if (!btn) return;
+    if (animate === false) underline.style.transition = "none";
+    underline.style.width = btn.offsetWidth + "px";
+    underline.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    if (shopLink){
+      shopLink.href = ["berry.html", "kiwi.html", "banana.html", "strawberry.html"][i] || "index.html#lineup";
+    }
+    if (animate === false){
+      void underline.offsetWidth;
+      underline.style.transition = "";
+    }
+    tabButtons.forEach(function(b, k){
+      if (k === i) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+  }
+
+  // ---------- transition ----------
+  function cover(t){
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    var i = 0;
+    while (i < COVER_T.length - 2 && t > COVER_T[i + 1]) i++;
+    var t0 = COVER_T[i], t1 = COVER_T[i + 1];
+    var c0 = COVER_C[i], c1 = COVER_C[i + 1];
+    var k = (t - t0) / (t1 - t0);
+    k = Math.min(1, Math.max(0, k));
+    return c0 + (c1 - c0) * (3 * k * k - 2 * k * k * k);
+  }
+  function easeOutQuad(k){ return 1 - (1 - k) * (1 - k); }
+
+  function layerKeys(){ return ["word", "shadow", "bottle", "fruit", "corner"]; }
+
+  function goTo(next, dir){
+    if (animating || next === current) return;
+    next = ((next % slides.length) + slides.length) % slides.length;
+
+    animating = true;
+    var A = slides[current];
+    var B = slides[next];
+    var W = 1440 * U;
+    var keys = layerKeys();
+
+    B.el.classList.add("is-visible");
+    B.el.style.zIndex = 1;
+    A.el.style.zIndex = 2;
+
+    keys.forEach(function(k){
+      B.layers[k].style.transform = "translateX(" + (dir * FACTORS[k] * W) + "px)";
+    });
+
+    updateUnderline(next);
+
+    var t0 = performance.now();
+    var DUR = 970;
+
+    function step(now){
+      var t = Math.min((now - t0) / DUR, 1);
+      var c = cover(t);
+      var drift = -dir * c * 0.14 * W;
+
+      A.el.style.clipPath = dir > 0
+        ? "inset(0 " + (c * 100) + "% 0 0)"
+        : "inset(0 0 0 " + (c * 100) + "%)";
+      keys.forEach(function(k){ A.layers[k].style.transform = "translateX(" + drift + "px)"; });
+
+      var k1 = easeOutQuad(Math.min(Math.max((t - 0.5) / 0.42, 0), 1));
+      keys.forEach(function(k){
+        B.layers[k].style.transform = "translateX(" + (dir * (1 - k1) * FACTORS[k] * W) + "px)";
+      });
+
+      if (t < 1){
+        requestAnimationFrame(step);
+      } else {
+        A.el.style.clipPath = "";
+        A.el.classList.remove("is-visible");
+        A.el.style.zIndex = "";
+        keys.forEach(function(k){
+          A.layers[k].style.transform = "";
+          B.layers[k].style.transform = "";
+        });
+        B.el.style.zIndex = 2;
+        current = next;
+        animating = false;
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function next(){ lastInteract = Date.now(); goTo(current + 1, 1); }
+  function prev(){ lastInteract = Date.now(); goTo(current - 1, -1); }
+
+  // ---------- controls ----------
+  tabButtons.forEach(function(b){
+    b.addEventListener("click", function(){
+      lastInteract = Date.now();
+      var i = parseInt(b.getAttribute("data-i"), 10);
+      if (i === current) return;
+      goTo(i, i > current ? 1 : -1);
+    });
+  });
+  document.querySelector(".arrow.next").addEventListener("click", next);
+  document.querySelector(".arrow.prev").addEventListener("click", prev);
+
+  window.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight"){ next(); }
+    else if (e.key === "ArrowLeft"){ prev(); }
+  });
+
+  var sx = 0, sy = 0, down = false;
+  stageEl.addEventListener("pointerdown", function(e){
+    sx = e.clientX; sy = e.clientY; down = true;
+    lastInteract = Date.now();
+  });
+  window.addEventListener("pointerup", function(e){
+    if (!down) return;
+    down = false;
+    lastInteract = Date.now();
+    var dx = e.clientX - sx;
+    var dy = e.clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)){
+      if (dx < 0) goTo(current + 1, 1);
+      else goTo(current - 1, -1);
+    }
+  });
+
+  // autoplay
+  var heroVisible = true;
+  if ("IntersectionObserver" in window && heroEl){
+    new IntersectionObserver(function(entries){
+      heroVisible = entries[0].isIntersecting;
+    }, {threshold: 0.08}).observe(heroEl);
+  }
+  setInterval(function(){
+    if (document.visibilityState !== "visible") return;
+    if (!heroVisible) return;
+    if (animating) return;
+    if (Date.now() - lastInteract < 6000) return;
+    goTo(current + 1, 1);
+  }, 2600);
+
+  // ---------- opening ----------
+  function reveal(instant){
+    if (document.body.classList.contains("revealed")) return;
+    document.body.classList.add("revealed");
+    if (instant) return;
+    var s = slides[current];
+    var W = 1440 * U;
+    layerKeys().forEach(function(k){
+      s.layers[k].animate(
+        [{transform:"translateX(" + (FACTORS[k] * W) + "px)"}, {transform:"translateX(0px)"}],
+        {duration:900, easing:"cubic-bezier(0.22,0.8,0.3,1)"}
+      );
+    });
+  }
+
+  slides[0].el.classList.add("is-visible");
+  slides[0].el.style.zIndex = 2;
+
+  layout();
+
+  var fontsDone = false;
+  function boot(){
+    if (fontsDone) return;
+    fontsDone = true;
+    layout();
+    reveal(false);
+  }
+
+  if (document.fonts && document.fonts.load){
+    document.fonts.load('700 100px Poppins').then(function(){
+      return document.fonts.load('500 21px Poppins');
+    }).then(function(){
+      return document.fonts.ready;
+    }).then(boot);
+  }
+  // failsafe: show everything even if the fonts never settle
+  setTimeout(function(){ boot(); }, 3000);
+
+  window.addEventListener("resize", function(){
+    layout();
+  });
+  window.addEventListener("orientationchange", function(){
+    setTimeout(layout, 120);
+  });
+
+  // layout shifts when embedded fonts finish
+  if (document.fonts && document.fonts.addEventListener){
+    document.fonts.addEventListener("loadingdone", layout);
+  }
+})();
+</script>
+</body>
+</html>
